@@ -1,0 +1,30 @@
+<%- include('head', { title: '게시판' }) %>
+    <header class="page-header">
+      <div>
+        <h1>14주차 게시판 실습</h1>
+        <p>게시글 <strong><%= total %></strong>개 · <%= page + 1 %> / <%= pageCount %> 페이지</p>
+      </div>
+      <a class="primary" href="/board/write">글쓰기</a>
+    </header>
+    <div class="table-wrap">
+      <table aria-label="게시글 목록">
+        <thead><tr><th scope="col">번호</th><th scope="col">제목</th><th scope="col">작성자</th><th scope="col">작성일 (한국 시간)</th><th scope="col">조회</th></tr></thead>
+        <tbody>
+          <% for (const post of posts) { %>
+            <tr>
+              <td><%= post.idx %></td><td><a href="/board/view/<%= post.idx %>"><%= post.title %></a></td>
+              <td><%= post.userid %></td><td><%= koreanDate(post.reg_date) %></td><td><%= post.hit %></td>
+            </tr>
+          <% } %>
+          <% if (!posts.length) { %><tr><td colspan="5">등록된 글이 없습니다.</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+    <nav class="pagination" aria-label="페이지 이동">
+      <% if (page > 0) { %><a href="/board/list/<%= page - 1 %>">이전</a><% } %>
+      <span aria-current="page"><%= page + 1 %> / <%= pageCount %></span>
+      <% if (page + 1 < pageCount) { %><a href="/board/list/<%= page + 1 %>">다음</a><% } %>
+    </nav>
+  </main>
+</body>
+</html>

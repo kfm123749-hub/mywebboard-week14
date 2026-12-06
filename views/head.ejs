@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> | myWebBoard</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main>
+    <nav aria-label="주 메뉴">
+      <a class="brand" href="/">myWebBoard</a>
+      <% if (account) { %>
+        <a href="/users/info"><%= account.name %> · 세션 확인</a>
+        <form action="/users/logout" method="post"><button class="secondary">로그아웃</button></form>
+      <% } else { %>
+        <a href="/users/reg">회원가입</a>
+        <a href="/users/login">로그인</a>
+      <% } %>
+    </nav>
+    <% if (notice) { %><p class="notice" role="status"><%= notice %></p><% } %>

@@ -1,0 +1,10 @@
+<%- include('head', { title: post.title }) %>
+    <article>
+      <h1><%= post.title %></h1>
+      <p class="metadata"><%= post.userid %> · <%= koreanDate(post.reg_date) %> · 조회 <%= post.hit %></p>
+      <div class="post-content"><%= post.content %></div>
+    </article>
+    <a class="secondary" href="/">목록으로</a>
+  </main>
+</body>
+</html>
