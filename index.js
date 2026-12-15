@@ -79,7 +79,7 @@ app.route('/users/login')
       if (error) return res.status(500).send('세션을 시작하지 못했습니다.');
       req.session.account = { userid: user.userid, name: user.name };
       req.session.notice = `${user.name}님, 로그인했습니다.`;
-      res.redirect(303, '/');
+     res.redirect(303, '/board/list');
     });
   });
 
@@ -111,8 +111,15 @@ async function listPosts(req, res) {
     [pageSize, page * pageSize]);
   res.render('board', { posts, total, page, pageCount });
 }
+app.get('/', (req, res) => {
+  if (req.session.account) {
+    return res.redirect('/board/list');
+  }
 
-app.get(['/', '/board/list', '/board/list/:page'], listPosts);
+  return res.redirect('/users/login');
+});
+
+app.get(['/board/list', '/board/list/:page'], requireLogin, listPosts);
 app.route('/board/write')
   .get(requireLogin, (req, res) => res.render('write', { error: '', subject: '', content: '' }))
   .post(requireLogin, async (req, res) => {
@@ -127,8 +134,8 @@ app.route('/board/write')
     res.redirect(303, `/board/view/${row.insertId}`);
   });
 
-app.get('/board/view/:id', async (req, res) => {
-  const id = Number(req.params.id);
+app.get('/board/view/:id', requireLogin, async (req, res) => {
+const id = Number(req.params.id);
   if (!Number.isSafeInteger(id) || id < 1) return res.status(404).send('게시글을 찾을 수 없습니다.');
   const [post] = await query('SELECT idx, userid, title, content, hit, reg_date FROM board WHERE idx = ?', [id]);
   if (!post) return res.status(404).send('게시글을 찾을 수 없습니다.');
