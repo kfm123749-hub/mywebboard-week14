@@ -1,27 +1,38 @@
-:root { color-scheme: light; font: 16px/1.55 system-ui, sans-serif; color: #19283a; background: #f2f5f9; }
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+
+:root { --point: #2563eb; --line: #e5e7eb; --bg: #f5f6f8; --text: #1f2937; }
 * { box-sizing: border-box; }
-body { margin: 0; }
-main { max-width: 60rem; margin: 2rem auto; padding: clamp(1rem, 4vw, 2.5rem); background: #fff; border: 1px solid #dce3ed; border-radius: 12px; }
-nav { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid #dce3ed; }
-a { color: #164f9b; }
-.brand { margin-right: auto; font-size: 1.25rem; font-weight: 750; text-decoration: none; }
-.page-header { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-top: .75rem; }
-h1 { margin: 1.25rem 0 .35rem; line-height: 1.2; overflow-wrap: anywhere; }
-p { margin: .5rem 0 1rem; }
-.table-wrap { overflow: auto; }
-table { width: 100%; min-width: 35rem; border-collapse: collapse; }
-th, td { padding: .7rem .65rem; text-align: left; border-bottom: 1px solid #e3e8f1; }
-th { background: #edf3fb; }
-td:last-child, th:last-child { text-align: right; }
-.pagination { justify-content: center; border: 0; padding: 1.25rem 0 0; }
-.primary, .secondary { display: inline-block; padding: .48rem .8rem; border: 1px solid #1d56a0; border-radius: 6px; font: inherit; text-decoration: none; cursor: pointer; }
-.primary { background: #1d56a0; color: #fff; }
-.secondary { background: #fff; color: #164f9b; }
-.fields { display: grid; gap: .4rem; max-width: 34rem; }
-.fields label { font-weight: 650; margin-top: .6rem; }
-.fields input, textarea { width: 100%; padding: .55rem; border: 1px solid #9baabc; border-radius: 6px; font: inherit; }
-.fields .primary { justify-self: start; margin-top: .8rem; }
-.notice { margin: 1rem 0; padding: .7rem .85rem; background: #e9f3ff; border-radius: 6px; }
-.error { background: #ffedeb; color: #91261e; }
-.metadata, small { color: #465c76; }
-.post-content { margin: 1rem 0; border-block: 1px solid #dce3ed; padding: 1rem 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+body {
+  margin: 0; padding: 40px 16px; background: var(--bg); color: var(--text);
+  font-family: 'Pretendard', system-ui, sans-serif; font-size: 15px; line-height: 1.6;
+}
+body > * { max-width: 760px; margin-left: auto; margin-right: auto; }
+h1 { font-size: 26px; margin: 0 auto 24px; }
+p { margin: 0 auto 16px; }
+
+table { width: 100%; border-collapse: collapse; background: #fff;
+        border-radius: 12px; overflow: hidden; margin-bottom: 16px; }
+th { background: #f9fafb; font-weight: 600; text-align: left; }
+th, td { padding: 12px 14px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #fafbff; }
+
+a { color: var(--point); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+input[type=text], input[type=password], textarea {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--line);
+  border-radius: 8px; font: inherit; background: #fff;
+}
+input:focus, textarea:focus { outline: 2px solid var(--point); border-color: transparent; }
+
+button, input[type=submit], input[type=reset] {
+  padding: 9px 16px; border-radius: 8px; border: 1px solid var(--line);
+  background: #fff; font: inherit; cursor: pointer;
+}
+input[type=submit] { background: var(--point); color: #fff; border-color: var(--point); }
+button:hover, input[type=submit]:hover, input[type=reset]:hover { opacity: .85; }
+
+/* 목록 상단 로그인 사용자 표시 */
+.userbar { display: flex; justify-content: space-between; align-items: center;
+           color: #6b7280; margin-bottom: 12px; }
