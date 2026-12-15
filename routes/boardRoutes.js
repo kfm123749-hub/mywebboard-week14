@@ -13,28 +13,28 @@ router.use(checkLogin);
 // 라우팅 설정
 router.route('/write')
 .get((req,res)=>{
-    res.render('write');
+    res.render('write', { userid: req.session.userid });
 })
 .post(async(req,res)=>{
-    // post data 가져오기
-    const {userid, title, content} = req.body;
+    // 세션에서 로그인 아이디 가져오기, 제목/내용은 body에서 가져오기
+    const userid = req.session.userid;
+    const { title, content } = req.body;
     if( !userid || !title || !content ) {
         return res.status(400).send('필수값이 입력되지 않았습니다.');
     }
-    // mysql 연결 불러오기
+    // DB 연결 불러오기
     let dbConn = require('../db/dbConnect');
     // 글 등록
     try{
-        let sql = `insert into board values(NULL,'${userid}','${title}','${content}',0,now(),'')`;
-        let [results] = await dbConn.query(sql);
+        let sql = "insert into board values(NULL, ?, ?, ?, 0, now(), '')";
+        let [results] = await dbConn.query(sql, [userid, title, content]);
         console.log('글쓰기 성공:', results);
-        return res.render('write_res', { error: false });
+        return res.redirect('/board/list');
     } catch(err){
         console.error('쿼리 실행 오류:', err);
         return res.status(400).send('쿼리 실행 오류');
     }
 });
-
 // 리스트 페이지
 router.route('/list{/*page}')  // 선택적 파라메터로 page 값 받기
 .get(async (req,res)=>{
