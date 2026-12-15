@@ -91,7 +91,7 @@ router.route('/view/:idx')
         if( rows.length == 0 ) return res.status(400).send('글이 존재하지 않습니다.');
         // 개행 처리
         rows[0].content = nl2br(rows[0].content);
-        return res.render('view', {row: rows[0]});
+        return res.render('view', {row: rows[0], loginId: req.session.userid});
     } catch(err) {
         console.error(`${idx} 번호글 조회 오류:`, err);
         res.status(400).send('글 조회 오류');
