@@ -79,23 +79,31 @@ router.route('/list{/*page}')  // 선택적 파라메터로 page 값 받기
         return res.status(400).send('게시판 목록 조회 오류');
     }
 });
-
-// 글 보기
-router.route('/view/:idx')
-.get(async (req,res)=>{
-    // 글번호 파라메터 받기
-    let idx = req.params.idx;
-
-    // db 연결
-    let dbConn = require('../db/dbConnect');
-
-    function nl2br(str){
-        if( typeof str != 'string') return str;
-        return str.replace(/\n/g, '<br>');
+    function nl2br(str) {
+        if (typeof str !== 'string') return str;
+        return str
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;')
+            .replace(/\r?\n/g, '<br>');
     }
-
-    try{
+    try {
         // 해당 글 불러오기
+        let sql = 'select * from board where idx = ?';
+        let [rows] = await dbConn.query(sql, [idx]);
+        if (rows.length == 0) return res.status(400).send('글이 존재하지 않습니다.');
+        // 작성자 본인이 아닐 경우 조회수 증가
+        if (rows[0].userid != req.session.userid) {
+            await dbConn.query('update board set hit = hit + 1 where idx = ?', [idx]);
+            rows[0].hit++;
+        }
+        // 개행 처리
+        rows[0].content = nl2br(rows[0].content);
+        let backPage = Number.parseInt(req.query.page, 10);
+        if (Number.isNaN(backPage) || backPage < 0) backPage = 0;
+        return res.render('view', { row: rows[0], loginId: req.session.userid, page: backPage });
         let sql = `select * from board where idx = ${idx}`;
         let [rows] = await dbConn.query(sql);
         if( rows.length == 0 ) return res.status(400).send('글이 존재하지 않습니다.');
@@ -113,20 +121,25 @@ if (rows[0].userid != req.session.userid) {
     }
 });
 // 글 수정
-router.route('/edit/:idx')
-.get(async (req, res) => {
+// [변경 후] /edit/:idx 의 .post 내부
     let idx = req.params.idx;
+    let userid = req.session.userid;
+    let cleanTitle = (req.body.title || '').trim();
+    let cleanContent = (req.body.content || '').trim();
+    if (!userid || !cleanTitle || !cleanContent) {
+        return res.status(400).send('필수값이 입력되지 않았습니다.');
+    }
     let dbConn = require('../db/dbConnect');
 
     try {
-        let sql = 'select * from board where idx = ?';
-        let [rows] = await dbConn.query(sql, [idx]);
+        let [rows] = await dbConn.query('select userid from board where idx = ?', [idx]);
         if (rows.length == 0) return res.status(400).send('글이 존재하지 않습니다.');
-        if (rows[0].userid !== req.session.userid) {
+        if (rows[0].userid !== userid) {
             return res.status(403).send('수정 권한이 없습니다.');
         }
-        return res.render('edit', { row: rows[0] });
-    } catch (err) {
+        let sql = 'update board set title = ?, content = ? where idx = ? and userid = ?';
+        await dbConn.query(sql, [cleanTitle, cleanContent, idx, userid]);
+        return res.redirect('/board/list');
         console.error(`${idx} 번호글 조회 오류:`, err);
         return res.status(400).send('글 조회 오류');
     }
