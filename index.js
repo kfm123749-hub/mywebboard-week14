@@ -21,21 +21,26 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 // 바디파서
 app.use(express.json()); // application/json 파싱
-app.use(express.urlencoded({extended:true})); // application/x-www-form-urlencoded 파싱
+app.use(express.urlencoded({ extended: true })); // application/x-www-form-urlencoded 파싱
 
 // 세션 설정
 const session = require('express-session');
-app.use( session({
-    secret: crypto.randomBytes(32).toString('hex'),
+app.use(session({
+    secret: process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex'),
     resave: false,
-    saveUninitialized: true,
+    saveUninitialized: false,
     cookie: {
-        maxAge: 1000*60*60*24
+        maxAge: 1000 * 60 * 60 * 24
     }
 }));
 
+// Render 배포 상태 확인 경로
+app.get('/health', (req, res) => {
+    res.status(200).send('ok');
+});
+
 // 첫 화면: 로그인 여부에 따라 이동
-app.get('/', (req,res) => {
+app.get('/', (req, res) => {
     if (req.session.userid) return res.redirect('/board/list');
     res.redirect('/users/login');
 });
@@ -46,5 +51,5 @@ app.use('/board', require('./routes/boardRoutes'));
 
 // 서버 실행
 app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Server is running on port:${PORT}` );
+    console.log(`Server is running on port:${PORT}`);
 });
