@@ -65,7 +65,15 @@ router.route('/list{/*page}')  // 선택적 파라메터로 page 값 받기
         //let sql = `select * from board order by idx desc limit ${offset}, ${pageCount}`;
         let sql = `select idx, userid, title, reg_date, hit from board order by idx desc limit ${offset}, ${pageCount}`;
         let [rows] = await dbConn.query(sql);
-        return res.render('list', {rows: rows, page: page, totalPage: totalPage} );
+        rows = rows.map((row) => {
+            const d = new Date(row.reg_date);
+            if (!Number.isNaN(d.getTime())) {
+                const pad = (n) => String(n).padStart(2, '0');
+                row.reg_date = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+            }
+            return row;
+        });
+        return res.render('list', { rows: rows, page: page, totalPage: totalPage });
     } catch (err){
         console.error(`${page} 페이지 글목록 조회 오류:`, err);
         return res.status(400).send('게시판 목록 조회 오류');
