@@ -1,16 +1,43 @@
-# myWebBoard · 웹프로그래밍 14주차
+# myWebBoard · 웹프로그래밍 기말 프로젝트
 
-Express와 EJS를 사용해 회원가입, DB 조회와 저장, 로그인 세션, 게시판 글쓰기를 구현했습니다. 공개 시연 첫 화면에서 게시글을 바로 볼 수 있습니다. 수업의 20개 게시글 준비를 반영해 시연 DB에 번호가 붙은 예시 글 20개를 생성합니다.
+Express와 EJS로 만든 회원제 게시판입니다. 회원가입, 로그인 세션, 글쓰기·보기·수정·삭제, 페이지 나누기를 구현했습니다.
+
+- 배포 주소: https://mywebboard-week14.onrender.com
+- DB: 수업 실습 MariaDB (`user`, `board` 테이블)
+
+## 주요 기능
 
 | 주소 | 동작 |
 | --- | --- |
-| `/` 또는 `/board/list` | 최신 글부터 5개씩 표시, 이전·다음 페이지 이동 |
-| `/users/reg` | 필수값 검사, 중복 아이디 처리, 비밀번호 해시 저장 |
-| `/users/login`, `/users/info` | 로그인과 세션에 저장된 사용자 확인 |
-| `/board/write` | 로그인한 사용자로 게시글 저장 |
-| `/board/view/20` | 게시글 본문과 조회수 확인 |
+| `/` | 로그인 안 했으면 로그인 페이지, 했으면 게시판 목록으로 이동 |
+| `/users/reg` | 회원가입 (필수값 검사, 중복 아이디 처리) |
+| `/users/login` | 로그인 후 게시판 목록으로 이동, 회원가입 링크 제공 |
+| `/users/logout` | 세션 삭제 후 로그인 페이지로 이동 |
+| `/board/list` | 최신 글부터 5개씩 표시, 이전·다음 페이지 이동 |
+| `/board/write` | 세션의 로그인 아이디로 글 등록 후 목록으로 이동 |
+| `/board/view/:idx` | 글 보기, 작성자가 아닐 때만 조회수 증가, 보던 목록 페이지로 돌아가기 |
+| `/board/edit/:idx` | 작성자만 수정 가능, 수정 후 목록으로 이동 |
+| `/board/del/:idx` | 작성자만 삭제 가능, 삭제 후 목록으로 이동 |
 
-시연 계정은 `demo` / `Week14-demo!`입니다. 공개 페이지에서 회원가입을 시험할 때는 예시 이름과 이메일을 사용하세요.
+`/board`로 시작하는 모든 페이지는 로그인하지 않으면 로그인 페이지로 이동합니다.
+
+## 추가 구현
+
+- 로그아웃 기능과 목록 상단의 「○○님 환영합니다」 표시
+- `public/styles.css`로 전체 페이지 디자인 적용 (Pretendard 폰트, 카드형 표, 버튼 스타일)
+- 다른 사람의 글을 주소로 직접 수정·삭제하려 하면 403으로 차단
+- 글 내용의 HTML 태그를 그대로 실행하지 않고 글자로 출력
+
+## 폴더 구성
+
+```
+index.js            서버 설정, 세션, 라우터 연결
+db/dbConnect.js     MariaDB 연결 풀
+routes/userRoutes.js   회원가입, 로그인, 로그아웃
+routes/boardRoutes.js  게시판 목록, 쓰기, 보기, 수정, 삭제
+views/              EJS 화면 12개
+public/styles.css   공통 스타일
+```
 
 ## 실행
 
@@ -19,8 +46,28 @@ npm ci
 npm start
 ```
 
-로컬 주소는 `http://localhost:3000`입니다. Node 24의 SQLite를 기본 시연 DB로 사용합니다. Render 무료 서비스의 로컬 DB와 로그인 세션은 서비스가 재시작되면 초기화될 수 있습니다. 처음 실행할 때 예시 글이 다시 만들어집니다.
+`.env.example`을 참고해 `.env`에 DB 접속 정보(`DBHOST`, `DBUSER`, `DBPASSWD`, `DATABASE`)를 넣습니다. Render에서는 같은 값을 Environment 설정에 넣습니다. 빌드 명령은 `npm ci`, 시작 명령은 `npm start`입니다.
 
-수업과 같은 MySQL 계열 DB로 실행하려면 빈 실습 DB에서 `schema.sql`을 실행하고 `.env.example`에 나열한 DB 환경 변수를 설정합니다. `DBHOST`가 설정되면 앱은 MySQL 연결 풀을 사용합니다. Render 빌드 명령은 `npm ci`, 시작 명령은 `npm start`, 상태 확인 경로는 `/health`입니다.
+## DB 테이블
 
-수업 참고 코드 [교수님 myWebBoard 12월 1일 버전](https://github.com/blumin7/myWebBoard/tree/ad8e9efd87c99b39999f39fee57ecf334fdf9045).
+```sql
+CREATE TABLE user (
+  userid VARCHAR(20) PRIMARY KEY,
+  passwd VARCHAR(100),
+  name VARCHAR(40),
+  email VARCHAR(100),
+  reg_date DATETIME
+) DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE board (
+  idx INT AUTO_INCREMENT PRIMARY KEY,
+  userid VARCHAR(20),
+  title VARCHAR(200),
+  content TEXT,
+  hit INT DEFAULT 0,
+  reg_date DATETIME,
+  reg_ip VARCHAR(50)
+) DEFAULT CHARSET=utf8mb4;
+```
+
+수업 참고 코드: [교수님 myWebBoard](https://github.com/blumin7/myWebBoard)
