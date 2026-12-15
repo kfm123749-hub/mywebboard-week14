@@ -16,21 +16,21 @@ router.route('/write')
     res.render('write', { userid: req.session.userid });
 })
 .post(async(req,res)=>{
-    // 세션에서 로그인 아이디 가져오기, 제목/내용은 body에서 가져오기
+    // 세션에서 로그인 아이디 가져오기, 제목/내용은 공백 제거 후 검사
     const userid = req.session.userid;
-    const { title, content } = req.body;
-    if( !userid || !title || !content ) {
+    const cleanTitle = (req.body.title || '').trim();
+    const cleanContent = (req.body.content || '').trim();
+    if (!userid || !cleanTitle || !cleanContent) {
         return res.status(400).send('필수값이 입력되지 않았습니다.');
     }
     // DB 연결 불러오기
     let dbConn = require('../db/dbConnect');
     // 글 등록
-    try{
+    try {
         let sql = "insert into board values(NULL, ?, ?, ?, 0, now(), '')";
-        let [results] = await dbConn.query(sql, [userid, title, content]);
+        let [results] = await dbConn.query(sql, [userid, cleanTitle, cleanContent]);
         console.log('글쓰기 성공:', results);
         return res.redirect('/board/list');
-    } catch(err){
         console.error('쿼리 실행 오류:', err);
         return res.status(400).send('쿼리 실행 오류');
     }
