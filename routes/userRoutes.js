@@ -96,4 +96,11 @@ router.route('/info')
     return res.status(200).send(`사용자 정보: ${userid} / ${name}`);
 });
 
+// 로그아웃
+router.get('/logout', (req, res) => {
+    req.session.destroy(() => {
+        res.redirect('/users/login');
+    });
+});
+
 module.exports = router;
