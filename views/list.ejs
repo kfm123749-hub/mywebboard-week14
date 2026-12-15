@@ -4,9 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>게시판</title>
+    <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
     <h1>게시판</h1>
+    <div class="userbar">
+        <span><%= name %>님 환영합니다</span>
+        <a href="/users/logout">로그아웃</a>
+    </div>
     <table>
         <tr>
             <th>번호</th>
