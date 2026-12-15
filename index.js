@@ -131,7 +131,7 @@ app.route('/board/write')
     const row = await query('INSERT INTO board (userid, title, content, reg_date) VALUES (?, ?, ?, ?)',
       [req.session.account.userid, subject, content, utcNow()]);
     req.session.notice = '게시글이 등록되었습니다.';
-    res.redirect(303, `/board/view/${row.insertId}`);
+    res.redirect(303, '/board/list');
   });
 
 app.get('/board/view/:id', requireLogin, async (req, res) => {
@@ -139,9 +139,59 @@ const id = Number(req.params.id);
   if (!Number.isSafeInteger(id) || id < 1) return res.status(404).send('게시글을 찾을 수 없습니다.');
   const [post] = await query('SELECT idx, userid, title, content, hit, reg_date FROM board WHERE idx = ?', [id]);
   if (!post) return res.status(404).send('게시글을 찾을 수 없습니다.');
+  if (post.userid !== req.session.account.userid) {
   await query('UPDATE board SET hit = hit + 1 WHERE idx = ?', [id]);
   post.hit += 1;
-  res.render('post', { post });
+}
+ const requestedPage = Number(req.query.page ?? 0);
+const listPage = Number.isSafeInteger(requestedPage) && requestedPage >= 0 ? requestedPage : 0;
+res.render('post', { post, listPage });
+});
+
+async function loadOwnPost(req, res, next) {
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id) || id < 1) {
+    return res.status(404).send('게시글을 찾을 수 없습니다.');
+  }
+
+  const [post] = await query(
+    'SELECT idx, title, content FROM board WHERE idx = ? AND userid = ?',
+    [id, req.session.account.userid]
+  );
+  if (!post) {
+    return res.status(404).send('수정하거나 삭제할 수 있는 게시글을 찾을 수 없습니다.');
+  }
+
+  res.locals.ownPost = post;
+  next();
+}
+
+app.route('/board/edit/:id')
+  .get(requireLogin, loadOwnPost, (req, res) => {
+    const post = res.locals.ownPost;
+    res.render('write', { editId: post.idx, error: '', subject: post.title, content: post.content });
+  })
+  .post(requireLogin, loadOwnPost, async (req, res) => {
+    const post = res.locals.ownPost;
+    const subject = value(req.body, 'title');
+    const content = value(req.body, 'content');
+    if (!subject || subject.length > 120 || !content || content.length > 4000) {
+      return res.status(400).render('write', {
+        editId: post.idx, error: '제목과 본문의 길이를 확인해 주세요.', subject, content,
+      });
+    }
+    await query('UPDATE board SET title = ?, content = ? WHERE idx = ? AND userid = ?',
+      [subject, content, post.idx, req.session.account.userid]);
+    req.session.notice = '게시글이 수정되었습니다.';
+    res.redirect(303, '/board/list');
+  });
+
+app.post('/board/delete/:id', requireLogin, loadOwnPost, async (req, res) => {
+  const result = await query('DELETE FROM board WHERE idx = ? AND userid = ?',
+    [res.locals.ownPost.idx, req.session.account.userid]);
+  if (!result.affectedRows) return res.status(404).send('게시글을 찾을 수 없습니다.');
+  req.session.notice = '게시글이 삭제되었습니다.';
+  res.redirect(303, '/board/list');
 });
 
 app.use((req, res) => res.status(404).send('페이지를 찾을 수 없습니다.'));
