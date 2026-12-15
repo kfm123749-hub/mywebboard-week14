@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,12 +7,12 @@
 </head>
 <body>
     <h1>회원 가입</h1>
-    <% if(error) { %>
+    <% if (error) { %>
         <p><%= msg %></p>
-        <button onclick="history.go(-1);">이전으로</button>
-    <%} else { %>
+        <button type="button" onclick="history.go(-1);">이전으로</button>
+    <% } else { %>
         <p><%= name %>님 가입을 환영합니다!</p>
-        <button onclick="location.href='/users/login'">로그인하기</button>
+        <button type="button" onclick="location.href='/users/login'">로그인하기</button>
     <% } %>
 </body>
 </html>
