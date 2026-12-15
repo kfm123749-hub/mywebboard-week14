@@ -12,7 +12,7 @@
         <tbody>
           <% for (const post of posts) { %>
             <tr>
-              <td><%= post.idx %></td><td><a href="/board/view/<%= post.idx %>"><%= post.title %></a></td>
+              <td><%= post.idx %></td><td><a href="/board/view/<%= post.idx %>?page=<%= page %>"><%= post.title %></a></td>
               <td><%= post.userid %></td><td><%= koreanDate(post.reg_date) %></td><td><%= post.hit %></td>
             </tr>
           <% } %>

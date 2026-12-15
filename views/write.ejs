@@ -1,11 +1,12 @@
-<%- include('head', { title: '글쓰기' }) %>
-    <h1>글쓰기</h1>
+<% const editing = typeof editId !== 'undefined'; const pageTitle = editing ? '글 수정' : '글쓰기'; %>
+<%- include('head', { title: pageTitle }) %>
+    <h1><%= pageTitle %></h1>
     <% if (error) { %><p class="notice error" role="alert"><%= error %></p><% } %>
     <p>작성자 <strong><%= account.userid %></strong></p>
-    <form class="fields" action="/board/write" method="post">
+    <form class="fields" action="<%= editing ? `/board/edit/${editId}` : '/board/write' %>" method="post">
       <label for="title">제목</label><input id="title" name="title" maxlength="120" required value="<%= subject %>">
       <label for="content">내용</label><textarea id="content" name="content" rows="8" maxlength="4000" required><%= content %></textarea>
-      <button class="primary">등록</button>
+      <button class="primary"> <%= editing ? '수정' : '등록' %></button>
     </form>
   </main>
 </body>

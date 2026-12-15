@@ -4,7 +4,16 @@
       <p class="metadata"><%= post.userid %> · <%= koreanDate(post.reg_date) %> · 조회 <%= post.hit %></p>
       <div class="post-content"><%= post.content %></div>
     </article>
-    <a class="secondary" href="/">목록으로</a>
+    <% if (account && account.userid === post.userid) { %>
+      <a href="/board/edit/<%= post.idx %>">수정</a>
+
+      <form method="post" action="/board/delete/<%= post.idx %>"
+            onsubmit="return confirm('이 글을 삭제하시겠습니까?')">
+        <button type="submit">삭제</button>
+      </form>
+    <% } %>
+
+  <a class="secondary" href="/board/list/<%= listPage %>">목록으로</a>
   </main>
 </body>
 </html>
