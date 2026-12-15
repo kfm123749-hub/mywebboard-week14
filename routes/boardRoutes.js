@@ -2,6 +2,7 @@
 const express = require('express');
 // 라우터 생성
 const router = express.Router();
+const router = express.Router();
 if (!req.session.userid) return res.redirect('/users/login');
 next();
 // 라우팅 설정
@@ -11,7 +12,10 @@ router.route('/write')
 })
 .post(async(req,res)=>{
     // post data 가져오기
-    const {userid, title, content} = req.body;
+   app.get('/', (req,res) => {
+    if (req.session.userid) return res.redirect('/board/list');
+    res.redirect('/users/login');
+});
     if( !userid || !title || !content ) {
         return res.status(400).send('필수값이 입력되지 않았습니다.');
     }
