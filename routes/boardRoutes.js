@@ -74,7 +74,7 @@ router.route('/list{/*page}')  // 선택적 파라메터로 page 값 받기
             }
             return row;
         });
-        return res.render('list', { rows: rows, page: page, totalPage: totalPage });
+        return res.render('list', { rows: rows, page: page, totalPage: totalPage, name: req.session.name });
     } catch (err) {
         console.error(`${page} 페이지 글목록 조회 오류:`, err);
         return res.status(400).send('게시판 목록 조회 오류');
