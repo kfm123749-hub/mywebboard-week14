@@ -2,6 +2,8 @@
 const express = require('express');
 // 라우터 생성
 const router = express.Router();
+if (!req.session.userid) return res.redirect('/users/login');
+next();
 // 라우팅 설정
 router.route('/write')
 .get((req,res)=>{
