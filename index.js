@@ -12,7 +12,7 @@ const app = express();
 // 포트 설정
 const PORT = Number(process.env.PORT) || 3000;
 
-app.get('/', (req,res) => {
+app.get(if (req.session.userid) return res.redirect('/board/list');, (req,res) => {
     res.status(200);
     res.send('myWebBoard');
 });
